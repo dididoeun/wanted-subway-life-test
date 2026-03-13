@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'RoundedFixedsys';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  font-weight: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #87ceeb;
+  --foreground: #1a0a00;
 }
 
 @theme inline {
@@ -12,15 +19,72 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background-color: #87ceeb;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 58px,
+    rgba(255, 255, 255, 0.18) 58px,
+    rgba(255, 255, 255, 0.18) 62px
+  );
+  color: #1a0a00;
+  font-family: 'RoundedFixedsys', var(--font-geist-sans), Arial, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-pixel {
+  font-family: 'RoundedFixedsys', monospace;
 }
+
+/* ── Pixel art utilities ── */
+.pixel-box {
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.pixel-btn {
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+  transition: transform 0.06s, box-shadow 0.06s;
+  display: block;
+  text-align: center;
+}
+.pixel-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+.pixel-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 4px 4px 0 #000;
+}
+
+@keyframes pixelFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+.animate-pixel-float { animation: pixelFloat 1.6s ease-in-out infinite; }
+
+@keyframes pixelBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.animate-pixel-blink { animation: pixelBlink 0.8s step-end infinite; }
+
+@keyframes trainSlide {
+  0%   { transform: translateX(-200px); }
+  100% { transform: translateX(110vw); }
+}
+.animate-train-slide { animation: trainSlide 5s linear; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUp 0.4s ease-out forwards; }

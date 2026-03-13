@@ -4,6 +4,24 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { QUIZ_QUESTIONS } from "@/lib/data/questions";
 import { QuizAnswers } from "@/lib/types";
+import { PixelLayout } from "@/components/PixelLayout";
+import { PixelIcon, PixelIconName } from "@/components/PixelIcon";
+
+/** 질문 이모지 → pixel-icon 매핑 */
+const QUESTION_ICON: Record<number, PixelIconName> = {
+  1:  "dancing-man",   // 🏃 퇴근 후 저녁
+  2:  "sun",           // ☀️ 주말 아침
+  3:  "scooter",       // 🚴 점심시간
+  4:  "beer",          // 🍻 팀 회식
+  5:  "users",         // 👥 점심 동료
+  6:  "sparkles",      // 🎉 네트워킹
+  7:  "book",          // 📖 퇴근 후 자기계발
+  8:  "device-laptop", // 💻 워크숍/세미나
+  9:  "rocket",        // 🎯 커리어 성장
+  10: "noodles",       // 🍜 점심 메뉴
+  11: "coffee",        // ☕ 카페
+  12: "rice",          // 🍽️ 저녁 식사
+};
 
 export default function QuizPage() {
   const router = useRouter();
@@ -13,7 +31,7 @@ export default function QuizPage() {
 
   const question = QUIZ_QUESTIONS[currentIndex];
   const totalQuestions = QUIZ_QUESTIONS.length;
-  const progress = ((currentIndex + 1) / totalQuestions) * 100;
+  const isLast = currentIndex === totalQuestions - 1;
 
   function handleSelect(value: 0 | 1) {
     setSelected(value);
@@ -21,11 +39,9 @@ export default function QuizPage() {
 
   function handleNext() {
     if (selected === null) return;
-
     const newAnswers = { ...answers, [question.id]: selected };
     setAnswers(newAnswers);
-
-    if (currentIndex === totalQuestions - 1) {
+    if (isLast) {
       submitAnswers(newAnswers);
     } else {
       setCurrentIndex((prev) => prev + 1);
@@ -56,66 +72,88 @@ export default function QuizPage() {
     }
   }
 
-  return (
-    <main className="min-h-screen bg-gradient-to-b from-blue-950 to-indigo-900 flex flex-col px-4 py-8">
-      {/* 상단 진행률 */}
-      <div className="w-full max-w-md mx-auto mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <button
-            onClick={handlePrev}
-            className="text-white/60 hover:text-white text-sm transition-colors"
-          >
-            ← 이전
-          </button>
-          <span className="text-white/60 text-sm">
-            {currentIndex + 1} / {totalQuestions}
-          </span>
-        </div>
-        <div className="w-full bg-white/10 rounded-full h-2">
-          <div
-            className="bg-blue-400 h-2 rounded-full transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
+  const icon = QUESTION_ICON[question.id];
 
-      {/* 질문 카드 */}
-      <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
-        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8">
-          {/* 이모지 & 질문 */}
-          <div className="text-center mb-8">
-            <div className="text-5xl mb-4">{question.emoji}</div>
-            <h2 className="text-white font-bold text-xl leading-snug">
+  return (
+    <PixelLayout>
+      <div className="flex flex-col px-4 py-8 max-w-sm mx-auto w-full">
+
+        {/* 상단: 이전 버튼 + 진행 블록 + 카운터 */}
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-3">
+            <button
+              onClick={handlePrev}
+              className="pixel-btn bg-white text-xs font-bold px-3 py-1 flex items-center gap-1"
+            >
+              <PixelIcon name="arrow-left" size={12} />
+              이전
+            </button>
+            <span className="font-pixel" style={{ fontSize: 9, color: "#1a1a6e" }}>
+              {currentIndex + 1} / {totalQuestions}
+            </span>
+          </div>
+
+          {/* 픽셀 블록 진행바 */}
+          <div className="flex gap-1">
+            {Array.from({ length: totalQuestions }).map((_, i) => (
+              <div
+                key={i}
+                className="flex-1 h-4"
+                style={{
+                  border: "2px solid #000",
+                  backgroundColor: i < currentIndex + 1 ? "#f59e0b" : "#e5e7eb",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* 질문 카드 */}
+        <div className="bg-white p-6 pixel-box">
+          {/* 아이콘 + 질문 */}
+          <div className="text-center mb-6">
+            <div className="flex justify-center mb-4 animate-pixel-float">
+              <PixelIcon name={icon} size={56} />
+            </div>
+            <h2 className="font-bold text-sm leading-relaxed text-gray-800">
               {question.text}
             </h2>
           </div>
 
           {/* 선택지 */}
-          <div className="space-y-3">
+          <div className="space-y-3 mb-5">
             <button
               onClick={() => handleSelect(0)}
-              className={`w-full text-left p-4 rounded-2xl border-2 transition-all ${
-                selected === 0
-                  ? "bg-blue-500 border-blue-400 text-white"
-                  : "bg-white/5 border-white/10 text-blue-100 hover:bg-white/10 hover:border-white/20"
-              }`}
+              className="w-full text-left p-4 font-medium text-sm pixel-btn"
+              style={{
+                background: selected === 0 ? "#3b82f6" : "#f0f4ff",
+                color: selected === 0 ? "#fff" : "#1a1a6e",
+              }}
             >
-              <span className="font-medium text-sm leading-relaxed">
-                {question.optionA.label}
+              <span
+                className="font-pixel mr-2"
+                style={{ fontSize: 8, color: selected === 0 ? "#fff" : "#3b82f6" }}
+              >
+                A
               </span>
+              {question.optionA.label}
             </button>
 
             <button
               onClick={() => handleSelect(1)}
-              className={`w-full text-left p-4 rounded-2xl border-2 transition-all ${
-                selected === 1
-                  ? "bg-purple-500 border-purple-400 text-white"
-                  : "bg-white/5 border-white/10 text-blue-100 hover:bg-white/10 hover:border-white/20"
-              }`}
+              className="w-full text-left p-4 font-medium text-sm pixel-btn"
+              style={{
+                background: selected === 1 ? "#a855f7" : "#faf0ff",
+                color: selected === 1 ? "#fff" : "#4a1a6e",
+              }}
             >
-              <span className="font-medium text-sm leading-relaxed">
-                {question.optionB.label}
+              <span
+                className="font-pixel mr-2"
+                style={{ fontSize: 8, color: selected === 1 ? "#fff" : "#a855f7" }}
+              >
+                B
               </span>
+              {question.optionB.label}
             </button>
           </div>
 
@@ -123,16 +161,15 @@ export default function QuizPage() {
           <button
             onClick={handleNext}
             disabled={selected === null}
-            className={`mt-6 w-full py-4 rounded-2xl font-bold text-lg transition-all ${
-              selected !== null
-                ? "bg-blue-500 hover:bg-blue-400 text-white"
-                : "bg-white/10 text-white/30 cursor-not-allowed"
-            }`}
+            className="pixel-btn w-full py-4 font-bold text-sm text-white flex items-center justify-center gap-2"
+            style={{ background: selected !== null ? "#22c55e" : "#9ca3af" }}
           >
-            {currentIndex === totalQuestions - 1 ? "결과 보기 🎉" : "다음 →"}
+            {isLast ? "결과 보기" : "다음"}
+            <PixelIcon name="arrow-right" size={16} />
           </button>
         </div>
+
       </div>
-    </main>
+    </PixelLayout>
   );
 }
